@@ -1,242 +1,502 @@
 
 <!DOCTYPE html>
-<html lang="fa">
+<html lang="fa" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#071638">
 <title>CLICK WAR</title>
+
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="https://unpkg.com/@tonconnect/ui@latest/dist/tonconnect-ui.min.js"></script>
+
 <style>
 *{box-sizing:border-box}
 body{
- margin:0;background:#020817;color:white;
- font-family:Arial,sans-serif;
- overflow-x:hidden;
+ margin:0;background:#06132d;color:white;
+ font-family:Arial,Tahoma,sans-serif;
+ min-height:100vh;
+ background-image:radial-gradient(ellipse at top,#173e83,#06132d 65%);
 }
-#game{
- width:100%;max-width:600px;margin:auto;
- position:relative;line-height:0;
+button{font-family:inherit;cursor:pointer;border:0;color:white}
+.app{max-width:480px;margin:auto;min-height:100vh;padding:12px 12px 95px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:7px}
+.profile,.stat,.panel,.upgrade,.nav button{
+ background:linear-gradient(145deg,#123b83,#071b48);
+ border:1px solid #168aff;border-radius:16px;
+ box-shadow:0 0 12px #087bff44,inset 0 0 10px #087bff22;
 }
-#background{width:100%;height:auto;display:block}
-.hit{
- position:absolute;border:0;background:transparent;
- cursor:pointer;padding:0;
- -webkit-tap-highlight-color:transparent;
+.profile{padding:8px;font-size:12px;display:flex;align-items:center;gap:7px}
+.avatar{font-size:29px}
+.stat{padding:9px 7px;font-size:13px;flex:1;text-align:center}
+.stat b{font-size:16px;color:#ffdf46}
+.plus{background:#10b94a;border-radius:8px;padding:3px 8px;margin-right:4px}
+h1{text-align:center;font-size:39px;margin:20px 0 5px;
+ color:#ffce36;text-shadow:0 3px 0 #8b4200,0 0 20px #ff9d00}
+.subtitle{text-align:center;color:#75caff;font-size:12px}
+.level{margin:15px 0;background:#061b43;border:1px solid #168aff;border-radius:20px;padding:10px}
+.progress{height:9px;background:#102b59;border-radius:20px;overflow:hidden;margin-top:8px}
+.progress div{height:100%;width:0;background:#ffc928}
+.mine{
+ margin-top:15px;min-height:300px;border-radius:24px;
+ border:1px solid #1a8fff;
+ background:
+ radial-gradient(circle at 50% 65%,#ffae19 0,#b95b05 9%,transparent 30%),
+ radial-gradient(circle at 15% 30%,#164ca0,transparent 45%),
+ radial-gradient(circle at 90% 30%,#164ca0,transparent 45%),
+ linear-gradient(150deg,#102d64,#07152f);
+ display:flex;flex-direction:column;align-items:center;justify-content:center;
+ position:relative;overflow:hidden;padding:15px;
 }
-.hit:active{background:rgba(0,200,255,.18);border-radius:18px}
-#coin{left:34%;top:53%;width:34%;height:17%;border-radius:50%}
-#gear{right:1%;top:0;width:14%;height:8%}
-#plusCoins{left:72%;top:1%;width:12%;height:5%}
-#plusEnergy{left:72%;top:6%;width:12%;height:5%}
-#achievements{left:1%;top:16%;width:17%;height:9%}
-#leaderboard{left:1%;top:26%;width:17%;height:9%}
-#invite{left:1%;top:36%;width:17%;height:9%}
-#daily{right:1%;top:36%;width:18%;height:10%}
-#energyBox{right:1%;top:48%;width:18%;height:10%}
-#upgrade1{left:2%;top:72%;width:32%;height:13%}
-#upgrade2{left:34%;top:72%;width:32%;height:13%}
-#upgrade3{left:67%;top:72%;width:32%;height:13%}
-#home{left:1%;top:87%;width:19%;height:11%}
-#upgrades{left:20%;top:87%;width:20%;height:11%}
-#shop{left:40%;top:87%;width:20%;height:11%}
-#rewards{left:60%;top:87%;width:20%;height:11%}
-#more{left:80%;top:87%;width:19%;height:11%}
-#toast{
- position:fixed;top:15px;left:50%;transform:translateX(-50%);
- background:#071c38;border:1px solid #00cfff;
- color:white;padding:12px 18px;border-radius:14px;
- z-index:10;display:none;line-height:1.5;
- width:max-content;max-width:90%;text-align:center;
- box-shadow:0 0 18px #008cff;
+.miner{font-size:90px;filter:drop-shadow(0 0 15px #ffae25)}
+.coin{font-size:95px;filter:drop-shadow(0 0 20px gold);margin:-8px 0}
+.tap{
+ background:linear-gradient(#ffe76a,#ff9e00);
+ color:#351700;font-size:22px;font-weight:bold;
+ border:3px solid #fff1a2;border-radius:22px;
+ padding:15px 40px;box-shadow:0 0 20px #ffb000;
 }
-#modal{
- display:none;position:fixed;inset:0;background:#000b;
- z-index:20;align-items:center;justify-content:center;
- padding:20px;
+.tap:active{transform:scale(.96)}
+.claim{
+ width:100%;margin-top:15px;padding:16px;
+ border-radius:17px;background:linear-gradient(#ffe85a,#ff9900);
+ color:#3c2000;font-size:23px;font-weight:bold;
+ border:3px solid #fff2a0;box-shadow:0 0 18px #ffad00;
 }
-#modalBox{
- width:100%;max-width:360px;background:#071a35;
- border:2px solid #08bfff;border-radius:20px;
- padding:22px;text-align:center;line-height:1.7;
- box-shadow:0 0 25px #007bff;
+.auto{margin-top:14px;padding:15px;text-align:center}
+.auto strong{font-size:25px;color:#ffdf36;display:block;margin:8px}
+.small{font-size:12px;color:#a9d8ff}
+.info-btn,.action{
+ background:linear-gradient(#168dff,#0750b9);
+ padding:10px 17px;border-radius:12px;margin-top:10px;
 }
-#modalBox button{
- background:#087cff;color:white;border:1px solid #42dfff;
- border-radius:12px;padding:12px 22px;font-size:16px;
- margin:8px;
+.section{display:none;margin-top:20px}
+.section.active{display:block}
+.panel{padding:16px;margin-bottom:13px}
+.panel h2{margin:0 0 12px;color:#ffdc53;font-size:20px}
+.item{display:flex;align-items:center;justify-content:space-between;gap:8px;
+ padding:12px 0;border-bottom:1px solid #ffffff20}
+.item:last-child{border:0}
+.item button{background:#0caf58;border-radius:10px;padding:10px 13px}
+.item button:disabled{background:#46546b}
+.upgrade-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.upgrade{padding:14px;text-align:center}
+.upgrade .emoji{font-size:38px}
+.upgrade button{background:#0caf58;border-radius:10px;padding:9px;width:100%;margin-top:10px}
+.nav{
+ position:fixed;bottom:0;left:0;right:0;z-index:10;
+ max-width:480px;margin:auto;display:grid;grid-template-columns:repeat(5,1fr);
+ gap:5px;padding:8px;background:#06132dee;
+ border-top:1px solid #168aff;
 }
+.nav button{padding:9px 2px;font-size:11px}
+.nav button span{display:block;font-size:23px;margin-bottom:4px}
+.nav button.active{background:linear-gradient(#168dff,#073a88);border-color:#ffe052}
+input{width:100%;padding:12px;border-radius:10px;border:1px solid #168aff;
+ background:#06132d;color:white;margin:8px 0}
+.notice{font-size:12px;color:#b7d9ff;line-height:1.8}
+.green{color:#54ff9c}
+.yellow{color:#ffdc53}
+.center{text-align:center}
 </style>
 </head>
+
 <body>
+<div class="app">
 
-<div id="game">
-<img id="background" src="game-bg.png" alt="CLICK WAR">
-
-<button class="hit" id="gear" aria-label="Settings"></button>
-<button class="hit" id="plusCoins"></button>
-<button class="hit" id="plusEnergy"></button>
-
-<button class="hit" id="achievements"></button>
-<button class="hit" id="leaderboard"></button>
-<button class="hit" id="invite"></button>
-<button class="hit" id="daily"></button>
-<button class="hit" id="energyBox"></button>
-
-<button class="hit" id="coin" aria-label="Mine coins"></button>
-
-<button class="hit" id="upgrade1"></button>
-<button class="hit" id="upgrade2"></button>
-<button class="hit" id="upgrade3"></button>
-
-<button class="hit" id="home"></button>
-<button class="hit" id="upgrades"></button>
-<button class="hit" id="shop"></button>
-<button class="hit" id="rewards"></button>
-<button class="hit" id="more"></button>
-</div>
-
-<div id="toast"></div>
-
-<div id="modal">
- <div id="modalBox">
-  <h2 id="modalTitle">CLICK WAR</h2>
-  <p id="modalText"></p>
-  <button onclick="closeModal()">بستن</button>
+<header class="top">
+ <div class="profile">
+  <span class="avatar">⛏️</span>
+  <div><b id="playerName">Miner</b><br><span id="level">Lv.1</span></div>
  </div>
+ <div class="stat">🪙 <b id="coins">0</b></div>
+ <div class="stat">⚡ <b id="energy">500</b></div>
+</header>
+
+<!-- HOME -->
+<section id="home" class="section active">
+
+<h1>CLICK WAR</h1>
+<div class="subtitle">MINE • UPGRADE • EARN</div>
+
+<div class="level">
+ <div style="display:flex;justify-content:space-between">
+  <b id="levelText">⭐ Level 1</b>
+  <span id="xpText">0 / 100 XP</span>
+ </div>
+ <div class="progress"><div id="xpBar"></div></div>
 </div>
+
+<div class="mine">
+ <div class="miner">👷</div>
+ <div class="coin">🪙</div>
+ <button class="tap" onclick="tapMine()">⛏️ TAP TO MINE +<span id="tapPower">1</span></button>
+ <p class="small">هر ضربه سکه دریافت کن!</p>
+</div>
+
+<button class="claim" id="claimButton" onclick="claimAuto()">CLAIM 🪙 +<span id="claimAmount">0</span></button>
+
+<div class="panel auto">
+ <h2>🤖 AUTO MINING</h2>
+ <strong id="timer">04:00:00</strong>
+ <div class="small">حداکثر زمان: ۴ ساعت | حداکثر پاداش: ۸۰ سکه</div>
+ <p class="green" id="autoStatus">استخراج خودکار فعال است</p>
+ <button class="info-btn" onclick="showAutoInfo()">اطلاعات استخراج</button>
+</div>
+
+<div class="panel center">
+ <button class="action" onclick="showPage('daily')">🎁 پاداش روزانه</button>
+ <button class="action" onclick="showPage('achievements')">🏆 دستاوردها</button>
+ <button class="action" onclick="showPage('leaderboard')">📊 رتبه‌بندی</button>
+</div>
+</section>
+
+<!-- SHOP -->
+<section id="shop" class="section">
+ <div class="panel">
+  <h2>🛒 SHOP - فروشگاه</h2>
+  <p class="small">با سکه‌ها قدرت استخراج خود را افزایش بده.</p>
+ </div>
+ <div class="upgrade-grid">
+  <div class="upgrade">
+   <div class="emoji">⛏️</div>
+   <b>قدرت ضربه</b>
+   <p id="powerLevel">Level 1</p>
+   <p>هزینه: <b id="powerCost">50</b> 🪙</p>
+   <button onclick="buyUpgrade('power')">ارتقا</button>
+  </div>
+  <div class="upgrade">
+   <div class="emoji">⚡</div>
+   <b>ظرفیت انرژی</b>
+   <p id="energyLevel">Level 1</p>
+   <p>هزینه: <b id="energyCost">50</b> 🪙</p>
+   <button onclick="buyUpgrade('energy')">ارتقا</button>
+  </div>
+  <div class="upgrade">
+   <div class="emoji">🤖</div>
+   <b>سرعت خودکار</b>
+   <p id="autoLevel">Level 1</p>
+   <p>هزینه: <b id="autoCost">120</b> 🪙</p>
+   <button onclick="buyUpgrade('auto')">ارتقا</button>
+  </div>
+  <div class="upgrade">
+   <div class="emoji">🔋</div>
+   <b>شارژ انرژی</b>
+   <p>پر کردن انرژی</p>
+   <p>هزینه: 30 🪙</p>
+   <button onclick="refillEnergy()">شارژ</button>
+  </div>
+ </div>
+</section>
+
+<!-- TASKS -->
+<section id="tasks" class="section">
+ <div class="panel">
+  <h2>📋 TASKS - مأموریت‌ها</h2>
+  <p class="notice">پاداش مأموریت‌ها پس از راه‌اندازی سرور و تأیید واقعی فعالیت‌ها فعال خواهد شد.</p>
+  <div class="item">
+   <span>عضویت در کانال تلگرام</span>
+   <button onclick="taskNotice()">مشاهده</button>
+  </div>
+  <div class="item">
+   <span>دنبال کردن صفحه X</span>
+   <button onclick="taskNotice()">مشاهده</button>
+  </div>
+  <div class="item">
+   <span>دعوت دوستان</span>
+   <button onclick="showPage('invite')">ورود</button>
+  </div>
+ </div>
+</section>
+
+<!-- INVITE -->
+<section id="invite" class="section">
+ <div class="panel">
+  <h2>👥 INVITE FRIENDS</h2>
+  <div class="center" style="font-size:55px">🎁</div>
+  <h3 class="center">۱۰۰ سکه برای هر دعوت معتبر</h3>
+  <p class="notice">لینک دعوت خود را برای دوستانت ارسال کن. پاداش پس از تأیید دعوت توسط سرور ثبت خواهد شد.</p>
+  <input id="inviteLink" readonly value="در حال ساخت لینک دعوت...">
+  <button class="action" style="width:100%" onclick="copyInvite()">کپی لینک دعوت</button>
+ </div>
+</section>
+
+<!-- WALLET -->
+<section id="wallet" class="section">
+ <div class="panel">
+  <h2>💎 TON WALLET</h2>
+  <p class="notice">کیف پول TON خود را متصل کن. هرگز عبارت بازیابی یا کلید خصوصی را در اختیار کسی قرار نده.</p>
+  <div id="ton-connect"></div>
+  <p id="walletStatus" class="small">وضعیت اتصال: بررسی نشده</p>
+ </div>
+</section>
+
+<!-- DAILY -->
+<section id="daily" class="section">
+ <div class="panel">
+  <h2>🎁 DAILY REWARD</h2>
+  <div class="center">
+   <div style="font-size:60px">🎁</div>
+   <h3 id="dailyDay">روز ۱ از ۳۰</h3>
+   <h2 class="green" id="dailyAmount">۵ سکه</h2>
+   <p class="notice">هر روز پاداش بیشتر می‌شود. اگر یک روز دریافت را فراموش کنی، پیشرفت به روز اول برمی‌گردد. پس از روز ۳۰ این برنامه تمام می‌شود.</p>
+   <button class="claim" id="dailyButton" onclick="claimDaily()">دریافت پاداش</button>
+   <p class="small" id="dailyStatus"></p>
+  </div>
+ </div>
+</section>
+
+<!-- ACHIEVEMENTS -->
+<section id="achievements" class="section">
+ <div class="panel">
+  <h2>🏆 ACHIEVEMENTS</h2>
+  <div class="item"><span>اولین ضربه</span><span>⛏️</span></div>
+  <div class="item"><span>استخراج ۱۰۰ سکه</span><span>🪙</span></div>
+  <div class="item"><span>رسیدن به سطح ۵</span><span>⭐</span></div>
+  <p class="notice">دستاوردها در نسخه سروری به حساب بازیکن متصل می‌شوند.</p>
+ </div>
+</section>
+
+<!-- LEADERBOARD -->
+<section id="leaderboard" class="section">
+ <div class="panel">
+  <h2>📊 LEADERBOARD</h2>
+  <p class="center">رتبه‌بندی بازیکنان</p>
+  <p class="notice">جدول رتبه‌بندی واقعی پس از راه‌اندازی سرور و ثبت امتیاز بازیکنان فعال می‌شود.</p>
+ </div>
+</section>
+
+</div>
+
+<nav class="nav">
+ <button class="active" onclick="showPage('home',this)"><span>🏠</span>Home</button>
+ <button onclick="showPage('shop',this)"><span>🛒</span>Shop</button>
+ <button onclick="showPage('tasks',this)"><span>📋</span>Tasks</button>
+ <button onclick="showPage('invite',this)"><span>👥</span>Invite</button>
+ <button onclick="showPage('wallet',this)"><span>💎</span>Wallet</button>
+</nav>
 
 <script>
-const defaultData={
- coins:0,
- energy:100,
- power:1,
- miner:0,
- battery:100,
- level:1,
- xp:0,
- lastEnergy:Date.now(),
- dailyClaimed:""
+const KEY="clickwar_v2";
+
+const defaults={
+ coins:0,energy:500,maxEnergy:500,
+ power:1,powerLevel:1,energyLevel:1,autoLevel:1,
+ totalEarned:0,lastEnergy:Date.now(),
+ autoStart:Date.now(),autoClaimed:0,
+ dailyDay:0,lastDaily:"",dailyFinished:false,
+ lastSeenDate:new Date().toISOString().slice(0,10)
 };
 
 let data;
 try{
- data={...defaultData,...JSON.parse(localStorage.getItem("clickwar_data")||"{}")};
-}catch(e){data={...defaultData}}
+ data={...defaults,...JSON.parse(localStorage.getItem(KEY)||"{}")};
+}catch(e){data={...defaults};}
 
-function save(){
- localStorage.setItem("clickwar_data",JSON.stringify(data));
+const $=id=>document.getElementById(id);
+const save=()=>localStorage.setItem(KEY,JSON.stringify(data));
+
+function earn(amount){
+ data.coins+=amount;
+ data.totalEarned+=amount;
+ save();render();
 }
 
-function toast(message){
- const el=document.getElementById("toast");
- el.textContent=message;
- el.style.display="block";
- clearTimeout(window.toastTimer);
- window.toastTimer=setTimeout(()=>el.style.display="none",2200);
+function getLevel(){
+ return Math.floor(data.totalEarned/100)+1;
 }
 
-function modal(title,text){
- document.getElementById("modalTitle").textContent=title;
- document.getElementById("modalText").textContent=text;
- document.getElementById("modal").style.display="flex";
-}
-
-function closeModal(){
- document.getElementById("modal").style.display="none";
-}
-
-function mine(){
- if(data.energy<=0){
-  toast("انرژی تمام شده است!");
-  return;
- }
+function tapMine(){
+ if(data.energy<1){alert("انرژی کافی نداری!");return;}
  data.energy--;
- data.coins+=data.power;
- data.xp+=1;
+ earn(data.power);
+}
 
- if(data.xp>=data.level*100){
-  data.xp=0;
-  data.level++;
-  toast("تبریک! به سطح "+data.level+" رسیدی");
- }else{
-  toast("+"+data.power+" سکه | موجودی: "+data.coins);
- }
- save();
+function autoRate(){return 20*data.autoLevel;}
+
+function autoAmount(){
+ const elapsed=Math.max(0,Date.now()-data.autoStart);
+ const seconds=Math.min(elapsed/1000,14400);
+ return Math.min(80*data.autoLevel,Math.floor(seconds/3600*autoRate()));
+}
+
+function claimAuto(){
+ const amount=autoAmount();
+ if(amount<=0){alert("هنوز سکه‌ای برای دریافت آماده نیست.");return;}
+ earn(amount);
+ data.autoStart=Date.now();
+ save();render();
 }
 
 function buyUpgrade(type){
- let cost,purchase;
-
- if(type==="power"){
-  cost=50*data.power;
-  purchase=()=>data.power++;
- }else if(type==="miner"){
-  cost=120*(data.miner+1);
-  purchase=()=>data.miner++;
- }else{
-  cost=80*(data.battery/100);
-  purchase=()=>data.battery+=50;
- }
-
- if(data.coins<cost){
-  toast("سکه کافی نداری! موجودی: "+data.coins);
-  return;
- }
-
+ let cost;
+ if(type==="power")cost=50*data.powerLevel;
+ if(type==="energy")cost=50*data.energyLevel;
+ if(type==="auto")cost=120*data.autoLevel;
+ if(data.coins<cost){alert("سکه کافی نداری!");return;}
  data.coins-=cost;
- purchase();
- save();
- toast("ارتقا با موفقیت خریداری شد!");
-}
-
-function showStats(){
- modal("وضعیت بازیکن",
- "سکه: "+data.coins+
- " | انرژی: "+data.energy+
- " | قدرت استخراج: "+data.power+
- " | معدن‌کار خودکار: "+data.miner+
- " | سطح: "+data.level);
-}
-
-document.getElementById("coin").onclick=mine;
-document.getElementById("upgrade1").onclick=()=>buyUpgrade("power");
-document.getElementById("upgrade2").onclick=()=>buyUpgrade("battery");
-document.getElementById("upgrade3").onclick=()=>buyUpgrade("miner");
-
-document.getElementById("gear").onclick=showStats;
-document.getElementById("plusCoins").onclick=showStats;
-document.getElementById("plusEnergy").onclick=showStats;
-document.getElementById("energyBox").onclick=showStats;
-
-document.getElementById("achievements").onclick=()=>modal("دستاوردها","دستاوردهای بازی به‌زودی فعال می‌شوند.");
-document.getElementById("leaderboard").onclick=()=>modal("جدول رتبه‌بندی","جدول رتبه‌بندی پس از راه‌اندازی سرور فعال می‌شود.");
-document.getElementById("invite").onclick=()=>modal("دعوت دوستان","سیستم دعوت دوستان در مرحله بعد اضافه می‌شود.");
-
-document.getElementById("daily").onclick=()=>{
- const today=new Date().toDateString();
- if(data.dailyClaimed===today){
-  toast("جایزه امروز را قبلاً دریافت کرده‌ای!");
-  return;
+ if(type==="power"){
+  data.powerLevel++;data.power++;
  }
- data.coins+=100;
- data.dailyClaimed=today;
+ if(type==="energy"){
+  data.energyLevel++;
+  data.maxEnergy+=250;
+  data.energy=data.maxEnergy;
+ }
+ if(type==="auto"){
+  data.autoLevel++;
+ }
+ save();render();
+}
+
+function refillEnergy(){
+ if(data.coins<30){alert("سکه کافی نداری!");return;}
+ data.coins-=30;
+ data.energy=data.maxEnergy;
+ save();render();
+}
+
+function showPage(page,btn){
+ document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));
+ $(page).classList.add("active");
+ document.querySelectorAll(".nav button").forEach(b=>b.classList.remove("active"));
+ if(btn)btn.classList.add("active");
+ else{
+  const index={home:0,shop:1,tasks:2,invite:3,wallet:4}[page];
+  if(index!==undefined)document.querySelectorAll(".nav button")[index].classList.add("active");
+ }
+ window.scrollTo(0,0);
+}
+
+function dateToday(){return new Date().toISOString().slice(0,10);}
+function daysBetween(a,b){
+ return Math.round((new Date(b+"T00:00:00Z")-new Date(a+"T00:00:00Z"))/86400000);
+}
+
+function checkDaily(){
+ if(data.dailyFinished)return;
+ const today=dateToday();
+ if(data.lastDaily && daysBetween(data.lastDaily,today)>1){
+  data.dailyDay=0;
+ }
+}
+
+function claimDaily(){
+ checkDaily();
+ if(data.dailyFinished){alert("پاداش ۳۰ روزه تمام شده است.");return;}
+ const today=dateToday();
+ if(data.lastDaily===today){alert("پاداش امروز را قبلاً دریافت کرده‌ای.");return;}
+ data.dailyDay++;
+ const reward=5*data.dailyDay;
+ earn(reward);
+ data.lastDaily=today;
+ if(data.dailyDay>=30)data.dailyFinished=true;
+ save();render();
+}
+
+function taskNotice(){
+ alert("این مأموریت پس از راه‌اندازی سرور و سیستم تأیید فعالیت فعال می‌شود.");
+}
+
+function copyInvite(){
+ const link=$("inviteLink").value;
+ if(navigator.clipboard){
+  navigator.clipboard.writeText(link).then(()=>alert("لینک کپی شد."));
+ }else{
+  $("inviteLink").select();
+  document.execCommand("copy");
+  alert("لینک کپی شد.");
+ }
+}
+
+function showAutoInfo(){
+ alert("استخراج خودکار در هر ساعت ۲۰ سکه تولید می‌کند. حداکثر ذخیره ۴ ساعت و ۸۰ سکه است. بعد از Claim چرخه جدید شروع می‌شود.");
+}
+
+function render(){
+ checkDaily();
+
+ $("coins").textContent=data.coins;
+ $("energy").textContent=data.energy;
+ $("tapPower").textContent=data.power;
+ $("level").textContent="Lv."+getLevel();
+ $("levelText").textContent="⭐ Level "+getLevel();
+ $("xpText").textContent=(data.totalEarned%100)+" / 100 XP";
+ $("xpBar").style.width=(data.totalEarned%100)+"%";
+
+ $("powerLevel").textContent="Level "+data.powerLevel;
+ $("energyLevel").textContent="Level "+data.energyLevel;
+ $("autoLevel").textContent="Level "+data.autoLevel;
+ $("powerCost").textContent=50*data.powerLevel;
+ $("energyCost").textContent=50*data.energyLevel;
+ $("autoCost").textContent=120*data.autoLevel;
+
+ $("claimAmount").textContent=autoAmount();
+
+ const elapsed=Math.max(0,Date.now()-data.autoStart);
+ const remaining=Math.max(0,14400000-elapsed);
+ const h=Math.floor(remaining/3600000);
+ const m=Math.floor((remaining%3600000)/60000);
+ const s=Math.floor((remaining%60000)/1000);
+ $("timer").textContent=[h,m,s].map(v=>String(v).padStart(2,"0")).join(":");
+
+ $("autoStatus").textContent=remaining===0?"ظرفیت استخراج پر شده؛ Claim کن!":"استخراج خودکار فعال است";
+
+ $("dailyDay").textContent=data.dailyFinished?"پاداش روزانه تکمیل شد":"روز "+(data.dailyDay+1)+" از ۳۰";
+ $("dailyAmount").textContent=data.dailyFinished?"تمام شد":(5*(data.dailyDay+1))+" سکه";
+ $("dailyButton").disabled=data.dailyFinished||data.lastDaily===dateToday();
+ $("dailyButton").textContent=data.dailyFinished?"تکمیل شده":data.lastDaily===dateToday()?"دریافت شد":"دریافت پاداش";
+ $("dailyStatus").textContent=data.dailyFinished?"پاداش ۳۰ روزه به پایان رسیده است.":"";
+
  save();
- toast("جایزه روزانه: 100 سکه!");
-};
+}
 
-document.getElementById("home").onclick=()=>toast("صفحه خانه");
-document.getElementById("upgrades").onclick=()=>modal("ارتقاها","قدرت استخراج: "+data.power+" | معدن‌کار: "+data.miner);
-document.getElementById("shop").onclick=()=>modal("فروشگاه","فروشگاه بازی به‌زودی فعال می‌شود.");
-document.getElementById("rewards").onclick=()=>document.getElementById("daily").click();
-document.getElementById("more").onclick=showStats;
-
-setInterval(()=>{
- if(data.energy<100){
-  data.energy=Math.min(100,data.energy+1);
+function regenerateEnergy(){
+ const now=Date.now();
+ const elapsed=Math.floor((now-data.lastEnergy)/10000);
+ if(elapsed>0){
+  data.energy=Math.min(data.maxEnergy,data.energy+elapsed);
+  data.lastEnergy+=elapsed*10000;
   save();
  }
-},60000);
+}
 
-save();
+setInterval(()=>{regenerateEnergy();render();},1000);
+
+const tg=window.Telegram?.WebApp;
+if(tg){
+ tg.ready();
+ tg.expand();
+ if(tg.initDataUnsafe?.user){
+  $("playerName").textContent=tg.initDataUnsafe.user.first_name||"Miner";
+  const userId=tg.initDataUnsafe.user.id;
+  $("inviteLink").value="https://t.me/Clickwarofficialbot?start="+userId;
+ }else{
+  $("inviteLink").value="https://t.me/Clickwarofficialbot";
+ }
+}else{
+ $("inviteLink").value="https://t.me/Clickwarofficialbot";
+}
+
+// TON Connect
+let tonUI;
+try{
+ if(window.TON_CONNECT_UI){
+  tonUI=new TON_CONNECT_UI.TonConnectUI({
+   manifestUrl:"https://armansole97-web.github.io/click-war/tonconnect-manifest.json",
+   buttonRootId:"ton-connect"
+  });
+  tonUI.onStatusChange(wallet=>{
+   $("walletStatus").textContent=wallet?
+    "وضعیت: کیف پول متصل است":
+    "وضعیت: کیف پول متصل نیست";
+  });
+ }
+}catch(e){
+ $("walletStatus").textContent="اتصال کیف پول فعلاً در دسترس نیست.";
+}
+
+render();
 </script>
 </body>
 </html>
