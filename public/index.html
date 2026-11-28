@@ -2,40 +2,109 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#101525">
-  <title>CLICK WAR</title>
-  <link rel="stylesheet" href="style.css">
-  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CLICK WAR</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#101827;color:white;
+ font-family:Arial,sans-serif;text-align:center;
+}
+header{padding:22px;background:#17243a}
+h1{color:#a9e66e;letter-spacing:3px}
+button{
+ border:0;border-radius:12px;padding:13px 20px;
+ font-size:16px;cursor:pointer;
+}
+#lang{background:#34445d;color:white}
+main{padding:25px 15px;max-width:440px;margin:auto}
+.panel{
+ background:#1c2b42;border-radius:18px;
+ padding:22px;margin:18px 0;
+}
+.balance{font-size:36px;color:#a9e66e;font-weight:bold}
+#mine{
+ width:190px;height:190px;border-radius:50%;
+ background:linear-gradient(145deg,#b8f17b,#69b83e);
+ font-size:65px;color:#17311b;
+ border:8px solid #d5ffae;
+ box-shadow:0 8px 25px #0008;
+ touch-action:manipulation;
+}
+#mine:active{transform:scale(.94)}
+.energy{font-size:18px;color:#ffd36a}
+small{color:#b9c5d8}
+</style>
 </head>
 <body>
-  <div class="game">
-    <header>
-      <h1>⚔️ CLICK WAR</h1>
-      <button id="language">فارسی</button>
-    </header>
+<header>
+<h1>⚔ CLICK WAR ⚔</h1>
+<button id="lang" onclick="changeLang()">فارسی / English</button>
+</header>
+<main>
+<div class="panel">
+<p id="coinLabel">YOUR COINS</p>
+<div class="balance">🪙 <span id="coins">0</span></div>
+</div>
 
-    <p id="subtitle">Tap. Mine. Earn.</p>
+<div class="panel">
+<p id="tapLabel">TAP TO MINE</p>
+<button id="mine" onclick="mine()">⚡</button>
+<p class="energy">⚡ <span id="energy">1000</span> / 1000</p>
+<small id="energyLabel">Energy</small>
+</div>
 
-    <section class="balance">
-      <p id="balanceLabel">YOUR BALANCE</p>
-      <h2><span id="coins">0</span> 🪙</h2>
-    </section>
+<div class="panel">
+<h3 id="powerLabel">Mining Power: +1</h3>
+<p id="info">Tap the button to earn coins!</p>
+</div>
+</main>
 
-    <button id="mine" class="mine">
-      ⚡
-      <span id="mineLabel">TAP TO MINE</span>
-    </button>
+<script>
+let coins=Number(localStorage.getItem("cw_coins"))||0;
+let energy=Number(localStorage.getItem("cw_energy"));
+if(!Number.isFinite(energy))energy=1000;
+let isFa=false;
 
-    <p id="energy">Energy: 1000 / 1000</p>
+function update(){
+ document.getElementById("coins").textContent=coins.toLocaleString();
+ document.getElementById("energy").textContent=energy;
+ localStorage.setItem("cw_coins",coins);
+ localStorage.setItem("cw_energy",energy);
+}
 
-    <footer>
-      <p>CLICK WAR © 2026</p>
-      <p id="status">Ready for battle!</p>
-    </footer>
-  </div>
+function mine(){
+ if(energy<1){
+  document.getElementById("info").textContent=
+  isFa?"انرژی کافی نداری!":"Not enough energy!";
+  return;
+ }
+ coins++;
+ energy--;
+ update();
+}
 
-  <script src="app.js"></script>
+function changeLang(){
+ isFa=!isFa;
+ document.documentElement.lang=isFa?"fa":"en";
+ document.body.dir=isFa?"rtl":"ltr";
+ document.getElementById("coinLabel").textContent=isFa?"موجودی سکه":"YOUR COINS";
+ document.getElementById("tapLabel").textContent=isFa?"برای استخراج کلیک کن":"TAP TO MINE";
+ document.getElementById("energyLabel").textContent=isFa?"انرژی":"Energy";
+ document.getElementById("powerLabel").textContent=isFa?"قدرت استخراج: +۱":"Mining Power: +1";
+ document.getElementById("info").textContent=isFa?"با کلیک سکه جمع کن!":"Tap the button to earn coins!";
+ document.getElementById("lang").textContent=isFa?"English":"فارسی";
+}
+
+setInterval(()=>{
+ if(energy<1000){
+  energy=Math.min(1000,energy+1);
+  update();
+ }
+},3000);
+
+update();
+</script>
 </body>
 </html>
