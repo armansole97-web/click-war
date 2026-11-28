@@ -5,44 +5,179 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>CLICK WAR</title>
+
 <style>
 *{box-sizing:border-box}
+
 body{
- margin:0;background:#101827;color:white;
- font-family:Arial,sans-serif;text-align:center;
+ margin:0;
+ min-height:100vh;
+ background:
+ radial-gradient(ellipse at 15% 15%,#32105d 0%,transparent 40%),
+ radial-gradient(ellipse at 85% 65%,#062f55 0%,transparent 45%),
+ #080817;
+ color:white;
+ font-family:Arial,sans-serif;
+ text-align:center;
+ overflow-x:hidden;
 }
-header{padding:22px;background:#17243a}
-h1{color:#a9e66e;letter-spacing:3px}
+
+body::before{
+ content:"";
+ position:fixed;
+ inset:0;
+ pointer-events:none;
+ z-index:0;
+ background-image:
+ linear-gradient(#16e0ff12 1px,transparent 1px),
+ linear-gradient(90deg,#16e0ff12 1px,transparent 1px);
+ background-size:35px 35px;
+ mask-image:linear-gradient(to bottom,black,transparent);
+ animation:gridmove 15s linear infinite;
+}
+
+@keyframes gridmove{
+ from{background-position:0 0}
+ to{background-position:35px 35px}
+}
+
+header{
+ position:relative;
+ z-index:1;
+ padding:25px 15px;
+ background:#100d25dd;
+ border-bottom:1px solid #00eaff80;
+ box-shadow:0 5px 30px #00d9ff30;
+}
+
+h1{
+ color:#00eeff;
+ letter-spacing:4px;
+ text-shadow:0 0 8px #00eeff,0 0 25px #00aaff;
+ font-size:30px;
+}
+
 button{
- border:0;border-radius:12px;padding:13px 20px;
- font-size:16px;cursor:pointer;
+ border:0;
+ border-radius:12px;
+ padding:13px 20px;
+ font-size:16px;
+ cursor:pointer;
 }
-#lang{background:#34445d;color:white}
-main{padding:25px 15px;max-width:440px;margin:auto}
+
+#lang{
+ background:#21163c;
+ color:#00eeff;
+ border:1px solid #00eeff;
+ box-shadow:0 0 12px #00eeff55;
+}
+
+main{
+ position:relative;
+ z-index:1;
+ padding:20px 15px;
+ max-width:460px;
+ margin:auto;
+}
+
 .panel{
- background:#1c2b42;border-radius:18px;
- padding:22px;margin:18px 0;
+ background:linear-gradient(145deg,#17152feF,#111d36ef);
+ border:1px solid #8b45ff80;
+ border-radius:20px;
+ padding:25px 18px;
+ margin:20px 0;
+ box-shadow:
+ 0 0 15px #8b35ff25,
+ inset 0 0 20px #00d9ff0b;
+ backdrop-filter:blur(10px);
+ animation:panelglow 4s ease-in-out infinite alternate;
 }
-.balance{font-size:36px;color:#a9e66e;font-weight:bold}
+
+@keyframes panelglow{
+ from{box-shadow:0 0 12px #8b35ff25}
+ to{box-shadow:0 0 25px #00d9ff45}
+}
+
+.panel p{
+ font-size:20px;
+ letter-spacing:1px;
+}
+
+.balance{
+ font-size:38px;
+ color:#ffe45c;
+ font-weight:bold;
+ text-shadow:0 0 15px #ffc400;
+}
+
 #mine{
- width:190px;height:190px;border-radius:50%;
- background:linear-gradient(145deg,#b8f17b,#69b83e);
- font-size:65px;color:#17311b;
- border:8px solid #d5ffae;
- box-shadow:0 8px 25px #0008;
+ width:min(220px,65vw);
+ height:min(220px,65vw);
+ border-radius:50%;
+ background:linear-gradient(145deg,#00f0ff,#713cff);
+ font-size:75px;
+ color:white;
+ border:5px solid #b8faff;
+ box-shadow:
+ 0 0 15px #00eaff,
+ 0 0 35px #00aaff,
+ inset 0 0 25px #ffffff55;
  touch-action:manipulation;
+ transition:transform .12s,box-shadow .12s;
+ animation:pulse 2s infinite;
 }
-#mine:active{transform:scale(.94)}
-.energy{font-size:18px;color:#ffd36a}
-small{color:#b9c5d8}
+
+#mine:active{
+ transform:scale(.91);
+ box-shadow:0 0 35px #ff00e6,0 0 65px #ff00e6;
+}
+
+@keyframes pulse{
+ 0%,100%{filter:brightness(1)}
+ 50%{filter:brightness(1.2)}
+}
+
+.energy{
+ font-size:23px;
+ color:#00eeff;
+ text-shadow:0 0 10px #00eeff;
+}
+
+small{
+ color:#c6b8ff;
+ font-size:14px;
+}
+
+#powerLabel{
+ color:#ff43df;
+ text-shadow:0 0 12px #ff00d4;
+}
+
+#info{
+ color:#b6eaff;
+}
+
+footer{
+ position:relative;
+ z-index:1;
+ color:#7f8ba9;
+ font-size:12px;
+ padding:20px;
+ letter-spacing:2px;
+}
+
 </style>
 </head>
+
 <body>
+
 <header>
 <h1>⚔ CLICK WAR ⚔</h1>
 <button id="lang" onclick="changeLang()">فارسی / English</button>
 </header>
+
 <main>
+
 <div class="panel">
 <p id="coinLabel">YOUR COINS</p>
 <div class="balance">🪙 <span id="coins">0</span></div>
@@ -50,8 +185,13 @@ small{color:#b9c5d8}
 
 <div class="panel">
 <p id="tapLabel">TAP TO MINE</p>
+
 <button id="mine" onclick="mine()">⚡</button>
-<p class="energy">⚡ <span id="energy">1000</span> / 1000</p>
+
+<p class="energy">
+⚡ <span id="energy">1000</span> / 1000
+</p>
+
 <small id="energyLabel">Energy</small>
 </div>
 
@@ -59,7 +199,12 @@ small{color:#b9c5d8}
 <h3 id="powerLabel">Mining Power: +1</h3>
 <p id="info">Tap the button to earn coins!</p>
 </div>
+
 </main>
+
+<footer>
+CLICK WAR • CYBERPUNK EDITION
+</footer>
 
 <script>
 let coins=Number(localStorage.getItem("cw_coins"))||0;
@@ -106,5 +251,6 @@ setInterval(()=>{
 
 update();
 </script>
+
 </body>
 </html>
