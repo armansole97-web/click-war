@@ -6,6 +6,72 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>CLICK WAR</title>
 
+/* Floating coin effect */
+.float-coin{
+ position:fixed;
+ z-index:9999;
+ pointer-events:none;
+ color:#ffe45c;
+ font-size:25px;
+ font-weight:900;
+ text-shadow:0 0 10px #ffcf00,0 0 25px #ff8800;
+ animation:floatUp .85s ease-out forwards;
+}
+
+@keyframes floatUp{
+ 0%{
+  opacity:0;
+  transform:translate(-50%,0) scale(.5);
+ }
+ 20%{opacity:1;transform:translate(-50%,-15px) scale(1.3)}
+ 100%{
+  opacity:0;
+  transform:translate(-50%,-110px) scale(.8);
+ }
+}
+
+/* Neon explosion particles */
+.particle{
+ position:fixed;
+ z-index:9998;
+ width:9px;
+ height:9px;
+ border-radius:50%;
+ pointer-events:none;
+ box-shadow:0 0 12px currentColor;
+ animation:explode .65s ease-out forwards;
+}
+
+@keyframes explode{
+ 0%{
+  opacity:1;
+  transform:translate(0,0) scale(1.5);
+ }
+ 100%{
+  opacity:0;
+  transform:translate(var(--dx),var(--dy)) scale(0);
+ }
+}
+
+/* Button shockwave */
+.shockwave{
+ position:fixed;
+ z-index:9997;
+ width:30px;
+ height:30px;
+ border:3px solid #00eeff;
+ border-radius:50%;
+ pointer-events:none;
+ animation:shock .55s ease-out forwards;
+}
+
+@keyframes shock{
+ to{
+  transform:translate(-50%,-50%) scale(7);
+  opacity:0;
+ }
+}
+
 <style>
 *{box-sizing:border-box}
 
